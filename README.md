@@ -6,6 +6,22 @@
 
 完全免费且开源的 Mac 状态栏极简日历，支持农历、公共假日、系统日历及提醒等功能。
 
+## 本 Fork 的改动
+
+本仓库是 [LunarBar](https://github.com/LunarBar-app/LunarBar) 的个人 Fork。在保留原版极简设计和日历功能的基础上，为不同屏幕尺寸及显示缩放设置增加了更灵活的日历面板整体缩放功能。
+
+- 支持 **80%–160%** 的自定义缩放比例，精度为 1%，可通过滑块调整或直接输入百分比。
+- 保留原有的「紧凑」「默认」「宽松」三种预设，支持恢复默认、输入校验及缩放比例持久化。
+- 日历面板、字体、间距及日程详情统一缩放；调整比例后保留当前浏览月份及置顶状态。
+- 补充相关本地化与测试，已在本地 Mac 验证。
+
+**使用方式：** 打开日历面板的菜单，选择「外观」→「自定义缩放…」，输入所需比例后点击「确认更改」。
+
+[查看与上游的完整代码差异](https://github.com/LunarBar-app/LunarBar/compare/main...zekunyan:main)
+
+> [!NOTE]
+> 下方安装说明（包括 Homebrew 和官方 Release）适用于上游原版，不包含本 Fork 的修改。若要使用自定义缩放功能，请克隆本仓库并使用 Xcode 打开 `LunarBar.xcodeproj` 编译运行。
+
 <img src="./Screenshots/01.png" width="320" alt="截图 01"> <img src="./Screenshots/02.png" width="320" alt="截图 02">
 
 > [!TIP]
