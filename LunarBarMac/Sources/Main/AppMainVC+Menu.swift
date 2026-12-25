@@ -258,17 +258,16 @@ private extension AppMainVC {
       (Localized.UI.menuTitleScaleRoomy, ContentScale.roomy),
     ].forEach { (title: String, scale: ContentScale) in
       menu.addItem(withTitle: title) { [weak self] in
-        AppPreferences.General.contentScale = scale
-        self?.closePopover()
-
-        if let delegate = NSApp.delegate as? AppDelegate {
-          delegate.openPanel()
-        } else {
-          Logger.assertFail("Unexpected app delegate: \(String(describing: NSApp.delegate))")
-        }
+        AppPreferences.General.selectContentScale(scale)
+        self?.reopenPopover()
       }
-      .setOn(AppPreferences.General.contentScale == scale)
+      .setOn(!AppPreferences.General.hasCustomContentScale && AppPreferences.General.contentScale == scale)
     }
+
+    menu.addItem(withTitle: Localized.UI.menuTitleScaleCustom) { [weak self] in
+      self?.showCustomScaleAlert()
+    }
+    .setOn(AppPreferences.General.hasCustomContentScale)
 
     menu.addSeparator()
 
@@ -572,11 +571,112 @@ private extension AppMainVC {
     return item
   }
 
+  func showCustomScaleAlert() {
+    let percent = Int((AppPreferences.General.effectiveContentScale * 100).rounded())
+    let accessory = ContentScaleAccessoryView(percent: percent)
+    let alert = NSAlert()
+    alert.messageText = Localized.UI.menuTitleScaleCustom
+    alert.informativeText = Localized.UI.alertCustomScaleExplanation
+    alert.addButton(withTitle: Localized.UI.alertButtonTitleApplyChanges)
+    alert.addButton(withTitle: Localized.General.cancel)
+    alert.addButton(withTitle: Localized.UI.alertButtonTitleRestoreDefault)
+    alert.accessoryView = accessory
+    alert.window.initialFirstResponder = accessory.input
+    alert.layout()
+
+    while true {
+      switch alert.runModal() {
+      case .alertFirstButtonReturn:
+        guard let percent = accessory.validPercent else {
+          NSSound.beep()
+          continue
+        }
+        AppPreferences.General.customContentScalePercent = percent
+        reopenPopover()
+        return
+      case .alertThirdButtonReturn:
+        AppPreferences.General.selectContentScale(.default)
+        reopenPopover()
+        return
+      default:
+        return
+      }
+    }
+  }
+
+  func reopenPopover() {
+    closePopover()
+    if let delegate = NSApp.delegate as? AppDelegate {
+      delegate.openPanel()
+    } else {
+      Logger.assertFail("Unexpected app delegate: \(String(describing: NSApp.delegate))")
+    }
+  }
+
   func reloadCalendar() {
     updateCalendar(targetDate: monthDate)
   }
 
   func closePopover() {
     popover?.close()
+  }
+}
+
+// MARK: - Custom content scale
+
+@MainActor
+private final class ContentScaleAccessoryView: NSView, NSTextFieldDelegate {
+  let input = EditableTextField(frame: CGRect(x: 205, y: 3, width: 48, height: 24))
+  private let slider = NSSlider(frame: CGRect(x: 0, y: 3, width: 195, height: 24))
+
+  var validPercent: Int? {
+    let value = input.currentEditor()?.string ?? input.stringValue
+    guard let percent = Int(value.trimmingCharacters(in: .whitespacesAndNewlines)),
+          ContentScale.customPercentRange.contains(percent) else {
+      return nil
+    }
+    return percent
+  }
+
+  init(percent: Int) {
+    super.init(frame: CGRect(x: 0, y: 0, width: 272, height: 30))
+
+    let range = ContentScale.customPercentRange
+    slider.minValue = Double(range.lowerBound)
+    slider.maxValue = Double(range.upperBound)
+    slider.integerValue = percent
+    slider.isContinuous = true
+    slider.target = self
+    slider.action = #selector(sliderChanged)
+    slider.setAccessibilityLabel(Localized.UI.menuTitleContentScale)
+
+    input.stringValue = String(percent)
+    input.alignment = .right
+    input.delegate = self
+    input.setAccessibilityLabel(Localized.UI.menuTitleContentScale)
+
+    let unit = NSTextField(labelWithString: "%")
+    unit.frame = CGRect(x: 257, y: 5, width: 15, height: 20)
+    unit.setAccessibilityHidden(true)
+    addSubview(slider)
+    addSubview(input)
+    addSubview(unit)
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) {
+    fatalError("init(coder:) has not been implemented")
+  }
+
+  @objc private func sliderChanged() {
+    let percent = Int(slider.doubleValue.rounded())
+    slider.integerValue = percent
+    input.stringValue = String(percent)
+  }
+
+  func controlTextDidChange(_ obj: Notification) {
+    if let percent = validPercent {
+      slider.integerValue = percent
+    }
   }
 }

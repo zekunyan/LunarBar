@@ -14,11 +14,11 @@ enum AppDesign {
   }
 
   static var contentMargin: Double {
-    4 * AppPreferences.General.contentScale.rawValue
+    4 * AppPreferences.General.effectiveContentScale
   }
 
   static var cellRectInset: Double {
-    AppPreferences.General.contentScale.rawValue
+    AppPreferences.General.effectiveContentScale
   }
 
   static var cellCornerRadius: Double {

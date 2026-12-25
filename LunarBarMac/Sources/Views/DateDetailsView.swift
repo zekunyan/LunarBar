@@ -20,7 +20,7 @@ struct DateDetailsView: View {
   private let lineWidth: Double
 
   var body: some View {
-    let scale = AppPreferences.General.contentScale.rawValue
+    let scale = AppPreferences.General.effectiveContentScale
     VStack(spacing: 0) {
       Text(title)
         .font(font(weight: .medium, scale: scale))
@@ -131,7 +131,7 @@ private final class DateDetailsHostVC: NSViewController {
 
     var contentSize = contentView.fittingSize
     contentSize.width = min(
-      Constants.maximumWidth * AppPreferences.General.contentScale.rawValue,
+      Constants.maximumWidth * AppPreferences.General.effectiveContentScale,
       contentSize.width
     )
 

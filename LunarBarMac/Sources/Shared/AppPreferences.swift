@@ -39,6 +39,23 @@ enum AppPreferences {
 
     @Storage(key: "general.content-scale", defaultValue: .default)
     static var contentScale: ContentScale
+
+    // Keep the existing preset key for compatibility with earlier versions.
+    @Storage(key: "general.custom-content-scale-percent", defaultValue: nil)
+    static var customContentScalePercent: Int?
+
+    static var hasCustomContentScale: Bool {
+      customContentScalePercent.map(ContentScale.customPercentRange.contains) ?? false
+    }
+
+    static var effectiveContentScale: Double {
+      ContentScale.effectiveScale(preset: contentScale, customPercent: customContentScalePercent)
+    }
+
+    static func selectContentScale(_ preset: ContentScale) {
+      contentScale = preset
+      customContentScalePercent = nil
+    }
   }
 
   enum Calendar {
@@ -98,6 +115,16 @@ enum ContentScale: Double, Codable {
   case `default` = 1.0
   case compact = 0.9
   case roomy = 1.1
+
+  static let customPercentRange = 80...160
+
+  static func effectiveScale(preset: Self, customPercent: Int?) -> Double {
+    guard let customPercent, customPercentRange.contains(customPercent) else {
+      return preset.rawValue
+    }
+
+    return Double(customPercent) / 100
+  }
 }
 
 @MainActor

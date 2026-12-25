@@ -48,7 +48,7 @@ extension AppMainVC {
     }
 
     view = contentView
-    view.addScalableView(scalableView, scale: AppPreferences.General.contentScale.rawValue)
+    view.addScalableView(scalableView, scale: AppPreferences.General.effectiveContentScale)
   }
 
   override func viewDidLoad() {
@@ -143,7 +143,7 @@ private extension AppMainVC {
   @MainActor static var desiredContentSize: CGSize {
     let cellInset = AppDesign.cellRectInset * 2
     let contentMargin = AppDesign.contentMargin * 2
-    let contentScale = AppPreferences.General.contentScale.rawValue
+    let contentScale = AppPreferences.General.effectiveContentScale
 
     return CGSize(
       width: 240 * contentScale + cellInset * Double(Calendar.solar.numberOfDaysInWeek) + contentMargin,

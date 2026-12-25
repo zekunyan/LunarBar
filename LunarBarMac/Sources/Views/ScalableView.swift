@@ -44,6 +44,8 @@ extension NSView {
     let wrapper = scalableView
     let container = scalableView.container
 
+    wrapper.minMagnification = Double(ContentScale.customPercentRange.lowerBound) / 100
+    wrapper.maxMagnification = Double(ContentScale.customPercentRange.upperBound) / 100
     wrapper.magnification = scale
     wrapper.translatesAutoresizingMaskIntoConstraints = false
     addSubview(wrapper)
