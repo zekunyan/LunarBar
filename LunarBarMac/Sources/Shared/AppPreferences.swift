@@ -44,15 +44,16 @@ enum AppPreferences {
     @Storage(key: "general.custom-content-scale-percent", defaultValue: nil)
     static var customContentScalePercent: Int?
 
-    @MainActor static var hasCustomContentScale: Bool {
-      customContentScalePercent.map(ContentScale.customPercentRange.contains) ?? false
+    @MainActor static var activeCustomPercent: Int? {
+      ContentScale.validPercent(customContentScalePercent)
     }
 
     @MainActor static var effectiveContentScale: Double {
       ContentScale.effectiveScale(preset: contentScale, customPercent: customContentScalePercent)
     }
 
-    @MainActor static func selectContentScale(_ preset: ContentScale) {
+    @MainActor
+    static func selectContentScale(_ preset: ContentScale) {
       contentScale = preset
       customContentScalePercent = nil
     }
@@ -118,8 +119,15 @@ enum ContentScale: Double, Codable {
 
   static let customPercentRange = 80...160
 
+  static func validPercent(_ percent: Int?) -> Int? {
+    guard let percent, customPercentRange.contains(percent) else {
+      return nil
+    }
+    return percent
+  }
+
   static func effectiveScale(preset: Self, customPercent: Int?) -> Double {
-    guard let customPercent, customPercentRange.contains(customPercent) else {
+    guard let customPercent = validPercent(customPercent) else {
       return preset.rawValue
     }
 

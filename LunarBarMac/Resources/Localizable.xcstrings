@@ -176,57 +176,6 @@
         }
       }
     },
-    "Custom Scale…" : {
-      "comment" : "[Menu] Configure a custom content scale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自定义缩放…"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自訂縮放…"
-          }
-        }
-      }
-    },
-    "Choose a scale between 80 and 160 percent." : {
-      "comment" : "[Alert] Explain the content scale input range",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请输入 80 到 160 之间的缩放百分比。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請輸入 80 到 160 之間的縮放百分比。"
-          }
-        }
-      }
-    },
-    "Restore Default" : {
-      "comment" : "[Alert] Restore the default content scale",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "恢复默认"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "恢復預設"
-          }
-        }
-      }
-    },
     "all-day" : {
       "comment" : "Label for an all-day event",
       "localizations" : {
@@ -513,6 +462,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自訂格式"
+          }
+        }
+      }
+    },
+    "Custom Scale (%@)…" : {
+      "comment" : "[Menu] Custom content scale with the current percentage",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义缩放（%@）…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂縮放（%@）…"
+          }
+        }
+      }
+    },
+    "Custom Scale…" : {
+      "comment" : "[Menu] Configure a custom content scale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义缩放…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂縮放…"
           }
         }
       }
@@ -1477,6 +1460,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "zh-Hant"
+          }
+        }
+      }
+    },
+    "Enter a whole number from 80 to 160." : {
+      "comment" : "[Alert] Explain the content scale input range",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入 80 到 160 之间的整数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入 80 到 160 之間的整數。"
           }
         }
       }
@@ -2677,6 +2677,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "稍後提醒我"
+          }
+        }
+      }
+    },
+    "Restore Default" : {
+      "comment" : "[Alert] Restore the default content scale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复默认"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢復預設"
           }
         }
       }

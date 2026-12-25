@@ -20,12 +20,32 @@ final class AppPreferencesTests: XCTestCase {
     XCTAssertEqual(ContentScale.effectiveScale(preset: .compact, customPercent: 161), 0.9)
   }
 
-  func testCustomScalePersistence() {
-    defer { AppPreferences.Mocked.scalePercent = nil }
-    AppPreferences.Mocked.scalePercent = 137
-    XCTAssertEqual(AppPreferences.Mocked.scalePercent, 137)
-    AppPreferences.Mocked.scalePercent = nil
-    XCTAssertNil(AppPreferences.Mocked.scalePercent)
+  func testSwitchingBetweenCustomScaleAndPresets() {
+    let preset = AppPreferences.General.contentScale
+    let customPercent = AppPreferences.General.customContentScalePercent
+    defer {
+      AppPreferences.General.contentScale = preset
+      AppPreferences.General.customContentScalePercent = customPercent
+    }
+
+    AppPreferences.General.selectContentScale(.compact)
+    AppPreferences.General.customContentScalePercent = 137
+    XCTAssertEqual(AppPreferences.General.activeCustomPercent, 137)
+    XCTAssertEqual(AppPreferences.General.effectiveContentScale, 1.37)
+    XCTAssertEqual(AppPreferences.General.contentScale, .compact)
+
+    AppPreferences.General.selectContentScale(.roomy)
+    XCTAssertNil(AppPreferences.General.customContentScalePercent)
+    XCTAssertEqual(AppPreferences.General.effectiveContentScale, 1.1)
+
+    AppPreferences.General.customContentScalePercent = 161
+    XCTAssertNil(AppPreferences.General.activeCustomPercent)
+    XCTAssertEqual(AppPreferences.General.effectiveContentScale, 1.1)
+
+    AppPreferences.General.customContentScalePercent = 125
+    AppPreferences.General.selectContentScale(.default)
+    XCTAssertNil(AppPreferences.General.customContentScalePercent)
+    XCTAssertEqual(AppPreferences.General.effectiveContentScale, 1)
   }
 
   func testSetEncodingDecoding() {
@@ -47,8 +67,5 @@ private extension AppPreferences {
   enum Mocked {
     @Storage(key: "mocked.set-objects", defaultValue: Set())
     static var setObjects: Set<String>
-
-    @Storage(key: "mocked.custom-content-scale-percent", defaultValue: nil)
-    static var scalePercent: Int?
   }
 }

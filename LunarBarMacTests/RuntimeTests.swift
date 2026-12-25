@@ -11,6 +11,60 @@ import XCTest
 
 final class RuntimeTests: XCTestCase {
   @MainActor
+  func testContentScaleInput() {
+    let apply = NSButton()
+    let accessory = ContentScaleAccessoryView(percent: 125, applyButton: apply)
+    let change = Notification(name: NSControl.textDidChangeNotification, object: accessory.input)
+    XCTAssertEqual(accessory.validPercent, 125)
+
+    for value in ["", "79", "161", "100.5", "abc"] {
+      accessory.input.stringValue = value
+      accessory.controlTextDidChange(change)
+      XCTAssertFalse(apply.isEnabled)
+      XCTAssertEqual(accessory.slider.integerValue, 125)
+    }
+
+    accessory.slider.doubleValue = 136.8
+    accessory.slider.sendAction(accessory.slider.action, to: accessory.slider.target)
+    XCTAssertTrue(apply.isEnabled)
+    XCTAssertEqual(accessory.validPercent, 137)
+
+    for percent in [80, 160] {
+      accessory.input.stringValue = String(percent)
+      accessory.controlTextDidChange(change)
+      XCTAssertTrue(apply.isEnabled)
+      XCTAssertEqual(accessory.slider.integerValue, percent)
+    }
+  }
+
+  @MainActor
+  func testCalendarPopoverRestoresMonthAndPinAtCustomScales() throws {
+    let original = AppPreferences.General.customContentScalePercent
+    defer { AppPreferences.General.customContentScalePercent = original }
+
+    let anchor = NSView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+    let window = makeButtonTestWindow(contentView: anchor)
+    defer { window.close() }
+
+    let date = Date(timeIntervalSince1970: 1_700_000_000)
+    for percent in [80, 137, 160] {
+      AppPreferences.General.customContentScalePercent = percent
+      let popover = AppMainVC.createPopover(monthDate: date, pinnedOnTop: true)
+      popover.animates = false
+      popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxX)
+      defer { popover.close() }
+
+      let controller = try XCTUnwrap(popover.contentViewController as? AppMainVC)
+      let wrapper: ScalableView = try XCTUnwrap(controller.view.firstDescendant())
+      XCTAssertEqual(wrapper.magnification, Double(percent) / 100, accuracy: 0.001)
+      XCTAssertEqual(controller.monthDate, date)
+      XCTAssertTrue(controller.pinnedOnTop)
+      controller.togglePinnedOnTop()
+      XCTAssertEqual(popover.behavior, .transient)
+    }
+  }
+
+  @MainActor
   func testCustomButtonNativeTracking() async throws {
     let button = TrackingButton()
     button.frame = CGRect(x: 20, y: 20, width: 40, height: 40)
@@ -269,7 +323,7 @@ extension RuntimeTests {
     let anchor = try XCTUnwrap(window.contentView)
 
     for popover in [
-      AppMainVC.createPopover(),
+      AppMainVC.createPopover(monthDate: .now, pinnedOnTop: false),
       DateDetailsView.createPopover(title: "Date", events: [], lineWidth: 1),
     ] {
       let controller = try XCTUnwrap(popover.contentViewController)

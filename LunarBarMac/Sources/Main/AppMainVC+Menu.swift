@@ -251,6 +251,7 @@ private extension AppMainVC {
     menu.addSeparator()
 
     // Content scale preferences
+    let customPercent = AppPreferences.General.activeCustomPercent
     menu.addItem(withTitle: Localized.UI.menuTitleContentScale).isEnabled = false
     [
       (Localized.UI.menuTitleScaleDefault, ContentScale.default),
@@ -261,13 +262,16 @@ private extension AppMainVC {
         AppPreferences.General.selectContentScale(scale)
         self?.reopenPopover()
       }
-      .setOn(!AppPreferences.General.hasCustomContentScale && AppPreferences.General.contentScale == scale)
+      .setOn(customPercent == nil && AppPreferences.General.contentScale == scale)
     }
 
-    menu.addItem(withTitle: Localized.UI.menuTitleScaleCustom) { [weak self] in
+    let customTitle = customPercent.map {
+      String(format: Localized.UI.menuTitleScaleCustomFormat, Double($0).formatted(.percent.scale(1)))
+    } ?? Localized.UI.menuTitleScaleCustom
+    menu.addItem(withTitle: customTitle) { [weak self] in
       self?.showCustomScaleAlert()
     }
-    .setOn(AppPreferences.General.hasCustomContentScale)
+    .setOn(customPercent != nil)
 
     menu.addSeparator()
 
@@ -573,41 +577,36 @@ private extension AppMainVC {
 
   func showCustomScaleAlert() {
     let percent = Int((AppPreferences.General.effectiveContentScale * 100).rounded())
-    let accessory = ContentScaleAccessoryView(percent: percent)
     let alert = NSAlert()
     alert.messageText = Localized.UI.menuTitleScaleCustom
     alert.informativeText = Localized.UI.alertCustomScaleExplanation
-    alert.addButton(withTitle: Localized.UI.alertButtonTitleApplyChanges)
+    let applyButton = alert.addButton(withTitle: Localized.UI.alertButtonTitleApplyChanges)
     alert.addButton(withTitle: Localized.General.cancel)
     alert.addButton(withTitle: Localized.UI.alertButtonTitleRestoreDefault)
+    let accessory = ContentScaleAccessoryView(percent: percent, applyButton: applyButton)
     alert.accessoryView = accessory
     alert.window.initialFirstResponder = accessory.input
     alert.layout()
 
-    while true {
-      switch alert.runModal() {
-      case .alertFirstButtonReturn:
-        guard let percent = accessory.validPercent else {
-          NSSound.beep()
-          continue
-        }
-        AppPreferences.General.customContentScalePercent = percent
-        reopenPopover()
-        return
-      case .alertThirdButtonReturn:
-        AppPreferences.General.selectContentScale(.default)
-        reopenPopover()
-        return
-      default:
+    switch alert.runModal() {
+    case .alertFirstButtonReturn:
+      guard let percent = accessory.validPercent else {
         return
       }
+      AppPreferences.General.customContentScalePercent = percent
+    case .alertThirdButtonReturn:
+      AppPreferences.General.selectContentScale(.default)
+    default:
+      return
     }
+    reopenPopover()
   }
 
   func reopenPopover() {
+    let wasPinned = pinnedOnTop
     closePopover()
     if let delegate = NSApp.delegate as? AppDelegate {
-      delegate.openPanel()
+      delegate.openPanel(monthDate: monthDate, pinnedOnTop: wasPinned)
     } else {
       Logger.assertFail("Unexpected app delegate: \(String(describing: NSApp.delegate))")
     }
@@ -625,20 +624,18 @@ private extension AppMainVC {
 // MARK: - Custom content scale
 
 @MainActor
-private final class ContentScaleAccessoryView: NSView, NSTextFieldDelegate {
+final class ContentScaleAccessoryView: NSView, NSTextFieldDelegate {
   let input = EditableTextField(frame: CGRect(x: 205, y: 3, width: 48, height: 24))
-  private let slider = NSSlider(frame: CGRect(x: 0, y: 3, width: 195, height: 24))
+  private let applyButton: NSButton
+  let slider = NSSlider(frame: CGRect(x: 0, y: 3, width: 195, height: 24))
 
   var validPercent: Int? {
     let value = input.currentEditor()?.string ?? input.stringValue
-    guard let percent = Int(value.trimmingCharacters(in: .whitespacesAndNewlines)),
-          ContentScale.customPercentRange.contains(percent) else {
-      return nil
-    }
-    return percent
+    return ContentScale.validPercent(Int(value.trimmingCharacters(in: .whitespacesAndNewlines)))
   }
 
-  init(percent: Int) {
+  init(percent: Int, applyButton: NSButton) {
+    self.applyButton = applyButton
     super.init(frame: CGRect(x: 0, y: 0, width: 272, height: 30))
 
     let range = ContentScale.customPercentRange
@@ -672,10 +669,13 @@ private final class ContentScaleAccessoryView: NSView, NSTextFieldDelegate {
     let percent = Int(slider.doubleValue.rounded())
     slider.integerValue = percent
     input.stringValue = String(percent)
+    applyButton.isEnabled = true
   }
 
   func controlTextDidChange(_ obj: Notification) {
-    if let percent = validPercent {
+    let percent = validPercent
+    applyButton.isEnabled = percent != nil
+    if let percent {
       slider.integerValue = percent
     }
   }

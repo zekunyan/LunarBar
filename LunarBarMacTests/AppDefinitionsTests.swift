@@ -14,7 +14,7 @@ import XCTest
 final class AppDefinitionsTests: XCTestCase {
   @MainActor
   func testDesignMetrics() {
-    let scale = AppPreferences.General.contentScale.rawValue
+    let scale = AppPreferences.General.effectiveContentScale
     XCTAssertEqual(AppDesign.contentMargin, 4 * scale)
     XCTAssertEqual(AppDesign.cellRectInset, scale)
     XCTAssertEqual(AppDesign.cellCornerRadius, 7)

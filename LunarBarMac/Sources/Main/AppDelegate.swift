@@ -212,13 +212,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   @MainActor
-  func openPanel() {
+  func openPanel(monthDate: Date = .now, pinnedOnTop: Bool = false) {
     statusIconPressTime = nil
     guard let sender = statusItem.button else {
       return Logger.assertFail("Missing source view to proceed")
     }
 
-    let popover = AppMainVC.createPopover()
+    let popover = AppMainVC.createPopover(monthDate: monthDate, pinnedOnTop: pinnedOnTop)
     popover.delegate = self
     popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .maxY)
     presentedPopover = popover

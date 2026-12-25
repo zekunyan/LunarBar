@@ -13,7 +13,7 @@ import LunarBarKit
  */
 final class AppMainVC: NSViewController {
   // States
-  var pinnedOnTop = false
+  var pinnedOnTop: Bool { popover?.behavior == .applicationDefined }
   var monthDate = Date.now
   weak var popover: NSPopover?
 
@@ -24,13 +24,14 @@ final class AppMainVC: NSViewController {
   private let dateGridView = DateGridView()
 
   // Factory function
-  static func createPopover() -> NSPopover {
+  static func createPopover(monthDate: Date, pinnedOnTop: Bool) -> NSPopover {
     let popover = NSPopover()
-    popover.behavior = .transient
+    popover.behavior = pinnedOnTop ? .applicationDefined : .transient
     popover.contentSize = desiredContentSize
     popover.animates = !AppPreferences.Accessibility.reduceMotion
 
     let contentVC = Self()
+    contentVC.monthDate = monthDate
     contentVC.popover = popover
     popover.contentViewController = contentVC
 
@@ -68,7 +69,7 @@ extension AppMainVC {
     super.viewWillAppear()
 
     updateAppearance()
-    updateCalendar()
+    updateCalendar(targetDate: monthDate)
   }
 
   // MARK: - Updating
@@ -107,8 +108,7 @@ extension AppMainVC {
   }
 
   func togglePinnedOnTop() {
-    pinnedOnTop.toggle()
-    popover?.behavior = pinnedOnTop ? .applicationDefined : .transient
+    popover?.behavior = pinnedOnTop ? .transient : .applicationDefined
   }
 }
 
